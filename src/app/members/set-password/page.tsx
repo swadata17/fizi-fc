@@ -12,15 +12,44 @@ useEffect(() => {
   async function checkSession() {
     const supabase = createClient();
 
+    const hash = window.location.hash.substring(1);
+    const params = new URLSearchParams(hash);
+
+    const accessToken = params.get("access_token");
+    const refreshToken = params.get("refresh_token");
+    const tokenType = params.get("type");
+
+    if (accessToken && refreshToken) {
+      if (tokenType !== "recovery") {
+        setMessage("This link is not a valid password recovery link.");
+        return;
+      }
+
+      const { error } = await supabase.auth.setSession({
+        access_token: accessToken,
+        refresh_token: refreshToken,
+      });
+
+      if (error) {
+        setMessage("Authentication failed: " + error.message);
+        return;
+      }
+
+      window.history.replaceState(
+        null,
+        "",
+        window.location.pathname
+      );
+    }
+
     const { data, error } = await supabase.auth.getUser();
 
-    if (error) {
-      setMessage("Session check failed: " + error.message);
-    } else if (data.user) {
-      setMessage("Authenticated account: " + data.user.email);
-    } else {
-      setMessage("No authenticated user found.");
+    if (error || !data.user) {
+      setMessage("No valid member session found. Please use a valid account link.");
+      return;
     }
+
+    setMessage("Authenticated account: " + data.user.email);
   }
 
   checkSession();

@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from "react";
@@ -14,40 +15,42 @@ export default function MembersLogin() {
     setMessage("");
     setLoading(true);
 
-    const supabase = createClient();
+    try {
+      const supabase = createClient();
 
-    const { data, error } = await supabase.auth.signInWithPassword({
-      email,
-      password,
-    });
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email,
+        password,
+      });
 
-    if (error) {
-      setMessage("Incorrect email or password. Please try again.");
+      if (error) {
+        setMessage("Incorrect email or password. Please try again.");
+        return;
+      }
+
+      const { data: profile, error: profileError } = await supabase
+        .from("profiles")
+        .select("is_active")
+        .eq("id", data.user.id)
+        .single();
+
+      if (profileError || !profile?.is_active) {
+        await supabase.auth.signOut();
+        setMessage("Your account is inactive or could not be verified. Please contact the club administrator.");
+        return;
+      }
+
+      window.location.href = "/members/dashboard";
+    } catch {
+      setMessage("Something went wrong. Please try again.");
+    } finally {
       setLoading(false);
-      return;
     }
-
-    const { data: profile, error: profileError } = await supabase
-      .from("profiles")
-      .select("is_active")
-      .eq("id", data.user.id)
-      .single();
-
-    if (profileError || !profile?.is_active) {
-      await supabase.auth.signOut();
-      setMessage(profileError?.message || `Profile status: ${String(profile?.is_active)}`);
-      setLoading(false);
-      return;
-    }
-
-    setMessage("Successfully signed in! Your member dashboard will be available shortly.");
-    setLoading(false);
   }
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-[#07111f] px-6 py-16">
       <div className="w-full max-w-md">
-
         <div className="mb-8 text-center">
           <a href="/" className="inline-flex items-center gap-3">
             <img
@@ -75,11 +78,11 @@ export default function MembersLogin() {
 
         <div className="rounded-xl border border-white/10 bg-[#0b192a] p-8 shadow-2xl">
           <form onSubmit={handleSubmit} className="space-y-6">
-
             <div>
               <label htmlFor="email" className="mb-2 block text-sm font-bold text-white">
                 Email Address
               </label>
+
               <input
                 id="email"
                 type="email"
@@ -95,6 +98,7 @@ export default function MembersLogin() {
               <label htmlFor="password" className="mb-2 block text-sm font-bold text-white">
                 Password
               </label>
+
               <input
                 id="password"
                 type="password"
@@ -116,7 +120,9 @@ export default function MembersLogin() {
             </div>
 
             {message && (
-              <p className="text-sm text-yellow-400">{message}</p>
+              <p role="alert" className="text-sm text-yellow-400">
+                {message}
+              </p>
             )}
 
             <button
@@ -126,7 +132,6 @@ export default function MembersLogin() {
             >
               {loading ? "SIGNING IN..." : "SIGN IN"}
             </button>
-
           </form>
 
           <p className="mt-6 text-center text-xs leading-6 text-slate-500">
@@ -139,7 +144,6 @@ export default function MembersLogin() {
             ← BACK TO FIZI FC WEBSITE
           </a>
         </div>
-
       </div>
     </main>
   );

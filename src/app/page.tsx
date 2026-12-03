@@ -1,42 +1,93 @@
+import LatestStories from "@/components/LatestStories";
 
-const teams = [
-  { name: "SENIORS", description: "Our First Team", number: "01" },
-  { name: "RESERVES", description: "Our Development Team", number: "02" },
-];
+import { createClient } from "@/lib/supabase/server";
 
 const navigation = [
   ["HOME", "#home"],
-  ["ABOUT", "#about"],
+  ["CLUB", "#about"],
   ["TEAMS", "#teams"],
-  ["FIXTURES", "#fixtures"],
+  ["MATCH CENTRE", "#fixtures"],
   ["NEWS", "#news"],
+  ["ANNOUNCEMENTS", "#announcements"],
   ["SPONSORS", "#sponsors"],
 ];
 
-export default function Home() {
-  return (
-    <main className="min-h-screen bg-[#07111f] text-white">
-      <header className="sticky top-0 z-50 border-b border-white/10 bg-[#07111f]/95 backdrop-blur">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-5">
-          <a href="#home" className="flex items-center gap-3">
- <img
-  src="/fizi-logo.png"
-  alt="FIZI FC Official Crest"
-  width={56}
-  height={56}
-  style={{ display: "block", width: "56px", height: "56px", objectFit: "contain" }}
-/>
-  <span className="text-2xl font-black tracking-tighter">
-    FIZI<span className="text-yellow-400"> FC.</span>
-  </span>
-</a>
+export default async function Home() {
+  const supabase = await createClient();
 
-          <nav className="hidden gap-7 md:flex">
+  const { data: fixtures } = await supabase
+    .from("fixtures")
+    .select("*")
+    .order("match_date", { ascending: true });
+
+  const seniorsFixtures = (fixtures || []).filter(
+    (fixture) => fixture.team === "seniors"
+  );
+
+  const reservesFixtures = (fixtures || []).filter(
+    (fixture) => fixture.team === "reserves"
+  );
+
+  const { data: announcements } = await supabase
+    .from("announcements")
+    .select("id, title, content, published_at, created_at")
+    .eq("status", "published")
+    .order("published_at", { ascending: false })
+    .limit(6);
+
+  const featuredNews = [
+    {
+      category: "CLUB ACHIEVEMENT",
+      title: "RESERVES ARE LEAGUE CHAMPIONS.",
+      description:
+        "A season to remember. Congratulations to our Reserves on winning the 2026 league title.",
+      image: "/fizi-reserves-champions.jpg",
+      link: "#teams",
+      action: "EXPLORE OUR TEAMS",
+    },
+    {
+      category: "CLUB MILESTONE",
+      title: "FIZI FC PROMOTED TO DIVISION TWO.",
+      description:
+        "Another important milestone in our club's journey following a successful promotion playoff final.",
+      image: "/fizi-seniors-promotion.jpg",
+      link: "#fixtures",
+      action: "VISIT MATCH CENTRE",
+    },
+    {
+      category: "CLUB IDENTITY",
+      title: "ONE CLUB. ONE FAMILY.",
+      description:
+        "United by passion. Driven by ambition. Discover the people and teams behind FIZI FC.",
+      image: "/fizi-squad-blue.jpg",
+      link: "#about",
+      action: "DISCOVER OUR CLUB",
+    },
+  ];
+
+  return (
+    <main className="min-h-screen overflow-hidden bg-[#07111f] text-white">
+      {/* HEADER */}
+      <header className="sticky top-0 z-50 border-b border-white/10 bg-[#07111f]/95 backdrop-blur-xl">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-5 px-5 py-4">
+          <a href="#home" className="flex shrink-0 items-center gap-3">
+            <img
+              src="/fizi-logo.png"
+              alt="FIZI FC Crest"
+              className="h-12 w-12 object-contain"
+            />
+
+            <span className="text-xl font-black tracking-tight sm:text-2xl">
+              FIZI <span className="text-yellow-400">FC.</span>
+            </span>
+          </a>
+
+          <nav className="hidden items-center gap-5 lg:flex xl:gap-7">
             {navigation.map(([label, link]) => (
               <a
                 key={label}
                 href={link}
-                className="text-xs font-bold tracking-widest text-slate-300 transition hover:text-yellow-400"
+                className="whitespace-nowrap text-[11px] font-black tracking-wider text-slate-300 transition hover:text-yellow-400"
               >
                 {label}
               </a>
@@ -44,391 +95,602 @@ export default function Home() {
           </nav>
 
           <a
-           href="/members/login"
-            className="rounded-md bg-yellow-400 px-4 py-3 text-xs font-black text-slate-950 transition hover:bg-yellow-300"
+            href="/members/login"
+            className="shrink-0 rounded-md bg-yellow-400 px-4 py-3 text-[11px] font-black text-black transition hover:bg-yellow-300 sm:px-5"
           >
             MEMBERS LOGIN
           </a>
         </div>
+
+        <nav className="flex gap-5 overflow-x-auto border-t border-white/5 px-5 py-3 lg:hidden">
+          {navigation.map(([label, link]) => (
+            <a
+              key={label}
+              href={link}
+              className="shrink-0 text-[10px] font-black tracking-wider text-slate-300 hover:text-yellow-400"
+            >
+              {label}
+            </a>
+          ))}
+        </nav>
       </header>
 
+      {/* CENTRED HERO */}
       <section
         id="home"
-        className="relative overflow-hidden border-b border-white/10"
+        className="relative isolate overflow-hidden border-b border-white/10 bg-[#07111f]"
       >
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_75%_30%,rgba(30,100,180,0.3),transparent_55%)]" />
+        {/* Mobile: show the complete squad photograph */}
+        <div className="relative w-full sm:absolute sm:inset-0 sm:-z-20 sm:h-full">
+          <img
+            src="/fizi-squad-blue.jpg"
+            alt="FIZI FC full team"
+            className="block h-auto w-full object-contain sm:absolute sm:inset-0 sm:h-full sm:object-cover sm:object-[center_20%]"
+          />
 
-       <div className="relative mx-auto grid max-w-7xl items-center gap-8 px-6 py-28 md:grid-cols-[1.2fr_0.8fr] md:py-40">
-          <div>
-            <p className="mb-6 text-sm font-black tracking-[0.3em] text-yellow-400">
-              ADELAIDE • SOUTH AUSTRALIA
-            </p>
+          {/* Image overlays */}
+          <div className="absolute inset-0 bg-gradient-to-t from-[#07111f] via-[#07111f]/10 to-transparent sm:bg-gradient-to-r sm:from-[#040b13]/85 sm:via-[#07111f]/55 sm:to-[#07111f]/10" />
 
-            <h1 className="text-5xl font-black leading-[0.95] tracking-tighter sm:text-6xl lg:text-7xl xl:text-8xl">
-              MORE THAN
-              <br />
-              A FOOTBALL
-              <br />
-              <span className="text-yellow-400">CLUB.</span>
-            </h1>
+          <div className="absolute inset-0 hidden bg-gradient-to-t from-[#07111f] via-transparent to-[#07111f]/20 sm:block" />
+        </div>
 
-            <p className="mt-8 max-w-lg text-lg leading-relaxed text-slate-300">
-              United by passion. Driven by ambition.
-              One club, one community, one family.
-              Welcome to FIZI FC.
-            </p>
+        {/* Centred hero content */}
+        <div className="relative mx-auto flex max-w-7xl flex-col items-center px-5 pb-16 pt-6 text-center sm:min-h-[720px] sm:justify-center sm:px-8 sm:pb-20 sm:pt-24">
+          <p className="mb-6 text-xs font-black tracking-[0.3em] text-yellow-400 sm:text-sm">
+            ADELAIDE • SOUTH AUSTRALIA
+          </p>
 
-            <div className="mt-10 flex flex-wrap gap-4">
-              <a
-                href="#teams"
-                className="rounded-md bg-yellow-400 px-7 py-4 font-black text-slate-950 transition hover:bg-yellow-300"
-              >
-                EXPLORE OUR CLUB →
-              </a>
+          <h1 className="text-5xl font-black leading-[0.95] tracking-tighter sm:text-7xl lg:text-8xl">
+            WELCOME TO
+            <br />
+            <span className="text-yellow-400">FIZI FC.</span>
+          </h1>
 
-              <a
-                href="#fixtures"
-                className="rounded-md border border-white/30 px-7 py-4 font-bold transition hover:bg-white/10"
-              >
-                MATCH CENTRE
-              </a>
-            </div>
+          <p className="mt-7 max-w-2xl text-xl font-bold leading-8 text-white sm:text-2xl">
+            United by passion. Driven by ambition.
+          </p>
+
+          <p className="mt-3 max-w-xl text-base leading-7 text-slate-200 sm:text-lg">
+            One club. One community. One family. Welcome to FIZI FC.
+          </p>
+
+          <div className="mt-9 flex flex-wrap justify-center gap-4">
+            <a
+              href="#news"
+              className="rounded-md bg-yellow-400 px-7 py-4 text-sm font-black text-black transition hover:-translate-y-1 hover:bg-yellow-300"
+            >
+              EXPLORE THE CLUB →
+            </a>
+
+            <a
+              href="#fixtures"
+              className="rounded-md border border-white/50 bg-black/20 px-7 py-4 text-sm font-black text-white backdrop-blur transition hover:border-yellow-400 hover:text-yellow-400"
+            >
+              MATCH CENTRE
+            </a>
           </div>
 
-          <div className="relative flex min-h-80 items-center justify-center">
-  <img
-    src="/fizi-logo.png"
-    alt="Official FIZI FC Crest"
-    width={450}
-    height={450}
-    className="relative z-10 h-auto w-64 object-contain drop-shadow-2xl md:w-80 lg:w-96"
-  />
-</div>
+          <a
+            href="#news"
+            className="mt-12 hidden items-center gap-3 text-xs font-black tracking-widest text-white/70 transition hover:text-yellow-400 sm:flex"
+          >
+            DISCOVER FIZI FC
+            <span className="text-xl">↓</span>
+          </a>
         </div>
       </section>
 
-      <section id="about" className="mx-auto max-w-7xl px-6 py-20">
-        <p className="text-sm font-black tracking-[0.3em] text-yellow-400">
-          OUR IDENTITY
-        </p>
-        <h2 className="mt-4 text-4xl font-black tracking-tight md:text-5xl">
-          ONE CLUB. ONE FAMILY.
-        </h2>
-        <p className="mt-6 max-w-2xl leading-8 text-slate-400">
-          FIZI FC is built on teamwork, commitment, respect and community.
-          We strive to compete, develop players and create opportunities
-          for everyone who represents our club.
-        </p>
-        <div className="relative mt-16 w-full overflow-hidden">
-  <img
-    src="/fizi-squad-blue.jpg"
-    alt="FIZI FC Seniors and Reserves squad"
-  className="block h-auto w-full object-contain"
-  />
+      {/* LATEST STORIES */}
+      <LatestStories />
+      {/* MEMBERSHIP BANNER */}
+      <section className="px-6 pb-20">
+        <a
+          href="/register"
+          className="group relative mx-auto flex min-h-[280px] max-w-7xl items-center overflow-hidden rounded-xl border border-white/10 bg-[#102844] p-8 transition hover:border-yellow-400/60 sm:min-h-[320px] sm:p-14"
+        >
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_85%_50%,rgba(234,179,8,0.18),transparent_50%)]" />
 
-  <div className="absolute inset-0 bg-gradient-to-r from-[#07111f]/90 via-[#07111f]/50 to-transparent" />
+          <div className="relative z-10 max-w-2xl">
+            <p className="text-xs font-black tracking-[0.3em] text-yellow-400">
+              BECOME PART OF THE FAMILY
+            </p>
 
- <div className="absolute inset-0 flex items-end pb-8 md:pb-12">
-    <div className="mx-auto w-full max-w-7xl px-6">
-      <p className="text-sm font-black tracking-[0.3em] text-yellow-400">
-        FIZI FOOTBALL CLUB
-      </p>
+            <h2 className="mt-5 text-4xl font-black leading-tight sm:text-6xl">
+              YOUR CLUB.
+              <br />
+              YOUR COMMUNITY.
+            </h2>
 
-      <h2 className="mt-5 whitespace-nowrap text-4xl font-black leading-tight text-white md:text-7xl">
-  ONE CLUB. ONE FAMILY.
-</h2>
+            <p className="mt-5 max-w-lg text-sm leading-7 text-slate-300 sm:text-base">
+              Join FIZI FC and become part of a club built on teamwork,
+              commitment, respect and community.
+            </p>
 
-      <p className="mt-6 text-lg font-medium text-white md:text-xl">
-        United by passion. Driven by ambition.
-      </p>
-    </div>
-  </div>
-</div>
+            <span className="mt-8 inline-flex rounded-md bg-yellow-400 px-7 py-4 text-xs font-black text-black transition group-hover:bg-yellow-300">
+              JOIN FIZI FC →
+            </span>
+          </div>
+
+          <img
+            src="/fizi-logo.png"
+            alt=""
+            className="absolute -right-12 hidden h-[340px] w-[340px] object-contain opacity-20 transition duration-700 group-hover:rotate-6 group-hover:scale-105 md:block"
+          />
+        </a>
       </section>
 
-      <section id="teams" className="border-y border-white/10 bg-[#0b192a]">
+      {/* MATCH CENTRE */}
+      <section id="fixtures" className="border-y border-white/10 bg-[#0b192a]">
         <div className="mx-auto max-w-7xl px-6 py-20">
-          <p className="text-sm font-black tracking-[0.3em] text-yellow-400">
-            OUR TEAMS
-          </p>
-          <h2 className="mt-4 text-4xl font-black md:text-5xl">
-            REPRESENT THE BADGE.
-          </h2>
+          <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
+            <div>
+              <p className="text-xs font-black tracking-[0.3em] text-yellow-400">
+                FOLLOW THE ACTION
+              </p>
 
-          <div className="mt-12 grid gap-6 md:grid-cols-2">
-            {teams.map((team) => (
+              <h2 className="mt-3 text-4xl font-black sm:text-5xl">
+                MATCH CENTRE.
+              </h2>
+
+              <p className="mt-4 text-sm text-slate-400 sm:text-base">
+                Follow our Seniors and Reserves throughout the season.
+              </p>
+            </div>
+
+            <span className="text-xs font-black tracking-widest text-yellow-400">
+              2027 SEASON
+            </span>
+          </div>
+
+          <div className="mt-12 grid gap-7 lg:grid-cols-2">
+            {[
+              {
+                name: "SENIORS",
+                subtitle: "FIRST TEAM",
+                matches: seniorsFixtures,
+                image: "/fizi-seniors-promotion.jpg",
+              },
+              {
+                name: "RESERVES",
+                subtitle: "DEVELOPMENT TEAM",
+                matches: reservesFixtures,
+                image: "/fizi-reserves-team.jpg",
+              },
+            ].map((team) => (
               <div
                 key={team.name}
-                className="rounded-xl border border-white/10 bg-[#07111f] p-9 transition hover:border-yellow-400/50"
+                className="group overflow-hidden rounded-xl border border-white/10 bg-[#07111f] transition hover:border-yellow-400/50"
               >
-                <p className="text-sm font-bold text-yellow-400">
-                  TEAM {team.number}
-                </p>
-                <h3 className="mt-5 text-4xl font-black">
-                  {team.name}
-                </h3>
-                <p className="mt-3 text-slate-400">
-                  {team.description}
-                </p>
-                <a
-                  href="#fixtures"
-                  className="mt-8 inline-block text-sm font-black text-yellow-400"
-                >
-                  EXPLORE TEAM →
-                </a>
+                <div className="relative h-44 overflow-hidden">
+                  <img
+                    src={team.image}
+                    alt={`${team.name} team`}
+                    className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
+                  />
+
+                  <div className="absolute inset-0 bg-gradient-to-r from-[#07111f]/90 to-transparent" />
+
+                  <div className="absolute bottom-5 left-6">
+                    <p className="text-[10px] font-black tracking-[0.3em] text-yellow-400">
+                      {team.subtitle}
+                    </p>
+
+                    <h3 className="mt-2 text-3xl font-black">
+                      {team.name}
+                    </h3>
+                  </div>
+                </div>
+
+                <div className="p-6">
+                  {team.matches.length === 0 ? (
+                    <div className="rounded-lg border border-white/10 bg-[#0b192a] p-6">
+                      <p className="font-black">FIXTURES COMING SOON</p>
+
+                      <p className="mt-2 text-sm leading-6 text-slate-400">
+                        Official match schedules and results will be published
+                        here.
+                      </p>
+                    </div>
+                  ) : (
+                    <div className="space-y-4">
+                      {team.matches.map((fixture) => {
+                        const matchDate = new Date(
+                          `${fixture.match_date}T00:00:00`
+                        ).toLocaleDateString("en-AU", {
+                          weekday: "short",
+                          day: "numeric",
+                          month: "short",
+                          year: "numeric",
+                        });
+
+                        const homeTeam = fixture.is_home
+                          ? "FIZI FC"
+                          : fixture.opponent;
+
+                        const awayTeam = fixture.is_home
+                          ? fixture.opponent
+                          : "FIZI FC";
+
+                        return (
+                          <div
+                            key={fixture.id}
+                            className="rounded-lg border border-white/10 bg-[#0b192a] p-5 transition hover:border-yellow-400/40"
+                          >
+                            <div className="flex flex-wrap justify-between gap-3">
+                              <span className="text-[10px] font-black tracking-widest text-slate-400">
+                                {fixture.competition || "CLUB FIXTURE"}
+                              </span>
+
+                              <span className="rounded-full bg-yellow-400/10 px-3 py-1 text-[10px] font-black uppercase text-yellow-400">
+                                {fixture.status}
+                              </span>
+                            </div>
+
+                            <div className="mt-6 flex items-center justify-between gap-3">
+                              <div className="flex-1 text-center">
+                                <p className="text-sm font-black sm:text-base">
+                                  {homeTeam}
+                                </p>
+                              </div>
+
+                              {fixture.status === "played" &&
+                              fixture.home_score !== null &&
+                              fixture.away_score !== null ? (
+                                <p className="text-2xl font-black text-yellow-400">
+                                  {fixture.home_score} - {fixture.away_score}
+                                </p>
+                              ) : (
+                                <p className="text-xs font-black text-slate-500">
+                                  VS
+                                </p>
+                              )}
+
+                              <div className="flex-1 text-center">
+                                <p className="text-sm font-black sm:text-base">
+                                  {awayTeam}
+                                </p>
+                              </div>
+                            </div>
+
+                            <div className="mt-5 border-t border-white/10 pt-4 text-center text-xs leading-6 text-slate-400">
+                              <p>{matchDate}</p>
+
+                              {fixture.match_time && (
+                                <p>
+                                  Kick-off:{" "}
+                                  {String(fixture.match_time).slice(0, 5)}
+                                </p>
+                              )}
+
+                              <p>{fixture.venue}</p>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      <section id="fixtures" className="mx-auto max-w-7xl px-6 py-20">
-        <p className="text-sm font-black tracking-[0.3em] text-yellow-400">
-          MATCH CENTRE
+      {/* ANNOUNCEMENTS */}
+      <section
+        id="announcements"
+        className="mx-auto max-w-7xl px-6 py-20"
+      >
+        <p className="text-xs font-black tracking-[0.3em] text-yellow-400">
+          OFFICIAL CLUB UPDATES
         </p>
-        <h2 className="mt-4 text-4xl font-black">FIXTURES & RESULTS.</h2>
 
-        <div className="mt-10 grid gap-6 md:grid-cols-2">
-          {teams.map((team) => (
-            <div
-              key={team.name}
-              className="rounded-xl border border-white/10 bg-[#0b192a] p-8"
+        <h2 className="mt-3 text-4xl font-black sm:text-5xl">
+          ANNOUNCEMENTS.
+        </h2>
+
+        <p className="mt-4 max-w-2xl text-sm leading-7 text-slate-400 sm:text-base">
+          Important news, notices and updates from FIZI FC.
+        </p>
+
+        {!announcements || announcements.length === 0 ? (
+          <div className="mt-10 rounded-xl border border-white/10 bg-[#0b192a] p-8">
+            <h3 className="text-xl font-black">
+              NO ANNOUNCEMENTS AT THE MOMENT
+            </h3>
+
+            <p className="mt-3 text-sm text-slate-400">
+              Check back soon for the latest updates from the club.
+            </p>
+          </div>
+        ) : (
+          <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+            {announcements.map((announcement) => (
+              <a
+                key={announcement.id}
+                href="#announcements"
+                className="group rounded-xl border border-white/10 bg-[#0b192a] p-7 transition hover:-translate-y-1 hover:border-yellow-400/50"
+              >
+                <p className="text-[10px] font-black tracking-widest text-yellow-400">
+                  {new Date(
+                    announcement.published_at || announcement.created_at
+                  ).toLocaleDateString("en-AU", {
+                    day: "numeric",
+                    month: "long",
+                    year: "numeric",
+                  })}
+                </p>
+
+                <h3 className="mt-5 text-xl font-black transition group-hover:text-yellow-400">
+                  {announcement.title}
+                </h3>
+
+                <p className="mt-4 whitespace-pre-wrap text-sm leading-7 text-slate-400">
+                  {announcement.content}
+                </p>
+
+                <p className="mt-6 text-xs font-black text-yellow-400">
+                  CLUB ANNOUNCEMENT ↗
+                </p>
+              </a>
+            ))}
+          </div>
+        )}
+      </section>
+
+      {/* CLUB IDENTITY */}
+      <section id="about" className="px-6 pb-20">
+        <a
+          href="#teams"
+          className="group relative mx-auto flex min-h-[380px] max-w-7xl items-center overflow-hidden rounded-xl border border-white/10"
+        >
+          <img
+            src="/fizi-squad-blue.jpg"
+            alt="FIZI FC squad"
+            className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-105"
+          />
+
+          <div className="absolute inset-0 bg-gradient-to-r from-[#040b13]/95 via-[#07111f]/70 to-transparent" />
+
+          <div className="relative z-10 max-w-2xl px-8 py-16 sm:px-14">
+            <p className="text-xs font-black tracking-[0.3em] text-yellow-400">
+              OUR IDENTITY
+            </p>
+
+            <h2 className="mt-5 text-4xl font-black leading-tight sm:text-6xl">
+              ONE CLUB.
+              <br />
+              ONE FAMILY.
+            </h2>
+
+            <p className="mt-6 text-sm leading-7 text-slate-200 sm:text-base">
+              FIZI FC is built on teamwork, commitment, respect and community.
+              United by passion. Driven by ambition.
+            </p>
+
+            <span className="mt-8 inline-flex rounded-md bg-yellow-400 px-6 py-4 text-xs font-black text-black transition group-hover:bg-yellow-300">
+              DISCOVER OUR CLUB →
+            </span>
+          </div>
+        </a>
+      </section>
+
+      {/* TEAMS */}
+      <section id="teams" className="border-y border-white/10 bg-[#0b192a]">
+        <div className="mx-auto max-w-7xl px-6 py-20">
+          <p className="text-xs font-black tracking-[0.3em] text-yellow-400">
+            OUR TEAMS
+          </p>
+
+          <h2 className="mt-3 text-4xl font-black sm:text-5xl">
+            REPRESENT THE BADGE.
+          </h2>
+
+          <p className="mt-4 text-sm text-slate-400 sm:text-base">
+            Two teams. One club. One family.
+          </p>
+
+          <div className="mt-12 grid gap-6 md:grid-cols-2">
+            <a
+              href="#fixtures"
+              className="group relative min-h-[350px] overflow-hidden rounded-xl border border-white/10"
             >
-              <p className="text-sm font-black text-yellow-400">
-                {team.name}
-              </p>
-              <h3 className="mt-5 text-2xl font-bold">
-                Fixtures coming soon
-              </h3>
-              <p className="mt-3 text-sm text-slate-400">
-                Official match schedules and results will be published here.
-              </p>
-            </div>
-          ))}
+              <img
+                src="/fizi-seniors-promotion.jpg"
+                alt="FIZI FC Seniors"
+                className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-105"
+              />
+
+              <div className="absolute inset-0 bg-gradient-to-t from-[#040b13] via-[#07111f]/30 to-transparent" />
+
+              <div className="absolute bottom-0 left-0 p-8">
+                <p className="text-xs font-black tracking-[0.3em] text-yellow-400">
+                  FIRST TEAM • 01
+                </p>
+
+                <h3 className="mt-3 text-4xl font-black">SENIORS.</h3>
+
+                <p className="mt-4 text-sm font-bold text-white">
+                  EXPLORE SENIORS →
+                </p>
+              </div>
+            </a>
+
+            <a
+              href="#fixtures"
+              className="group relative min-h-[350px] overflow-hidden rounded-xl border border-white/10"
+            >
+              <img
+                src="/fizi-reserves-team.jpg"
+                alt="FIZI FC Reserves"
+                className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-105"
+              />
+
+              <div className="absolute inset-0 bg-gradient-to-t from-[#040b13] via-[#07111f]/30 to-transparent" />
+
+              <div className="absolute bottom-0 left-0 p-8">
+                <p className="text-xs font-black tracking-[0.3em] text-yellow-400">
+                  DEVELOPMENT TEAM • 02
+                </p>
+
+                <h3 className="mt-3 text-4xl font-black">RESERVES.</h3>
+
+                <p className="mt-4 text-sm font-bold text-white">
+                  EXPLORE RESERVES →
+                </p>
+              </div>
+            </a>
+          </div>
         </div>
       </section>
 
-     
-<section id="news" className="border-y border-white/10 bg-[#0b192a]">
-  <div className="mx-auto max-w-7xl px-6 py-20">
-    <p className="text-sm font-black tracking-[0.3em] text-yellow-400">
-      LATEST UPDATES
-    </p>
+      {/* SPONSORS */}
+      <section id="sponsors" className="mx-auto max-w-7xl px-6 py-20">
+        <p className="text-xs font-black tracking-[0.3em] text-yellow-400">
+          OUR PARTNERS
+        </p>
 
-    <div className="mt-4 flex flex-col justify-between gap-4 md:flex-row md:items-end">
-      <div>
-        <h2 className="text-4xl font-black md:text-5xl">
-          FROM THE CLUB.
+        <h2 className="mt-3 text-4xl font-black sm:text-5xl">
+          POWERED BY OUR COMMUNITY.
         </h2>
-        <p className="mt-4 text-slate-400">
-          The latest news, achievements and stories from FIZI FC.
+
+        <p className="mt-5 max-w-2xl text-sm leading-7 text-slate-400 sm:text-base">
+          We are proud to work alongside businesses and community partners
+          who support our players, our club and our journey.
         </p>
-      </div>
 
-      <p className="text-sm font-bold uppercase tracking-widest text-yellow-400">
-        FIZI FC NEWSROOM
-      </p>
-    </div>
+        <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {["PRINCIPAL PARTNER", "CLUB PARTNER", "COMMUNITY PARTNER"].map(
+            (partner) => (
+              <div
+                key={partner}
+                className="flex min-h-40 flex-col items-center justify-center rounded-xl border border-white/10 bg-[#0b192a] p-7 transition hover:border-yellow-400/50"
+              >
+                <p className="text-xs font-black tracking-widest text-yellow-400">
+                  {partner}
+                </p>
 
-    <div className="mt-12 grid gap-8 md:grid-cols-2">
-
-      {/* NEWS CARD 1 */}
-      <article className="overflow-hidden rounded-xl border border-white/10 bg-[#07111f] transition duration-300 hover:-translate-y-1 hover:border-yellow-400/50">
-        <div className="relative aspect-[16/9] overflow-hidden">
-          <div className="absolute inset-0">
-  <img
-    src="/fizi-reserves-poster.png"
-    alt="2026 Reserves Champions poster"
-    className="reserves-slide reserves-slide-1"
-  />
-  <img
-    src="/fizi-reserves-team.jpg"
-    alt="FIZI FC Reserves team"
-    className="reserves-slide reserves-slide-2"
-  />
-  <img
-    src="/fizi-reserves-champions.jpg"
-    alt="FIZI FC Reserves celebrating their trophy"
-    className="reserves-slide reserves-slide-3"
-  />
-</div>
-          <div className="absolute inset-0 bg-gradient-to-t from-[#07111f]/70 to-transparent" />
-          <span className="absolute bottom-4 left-5 rounded bg-yellow-400 px-3 py-1 text-xs font-black uppercase tracking-wider text-black">
-            Club Achievement
-          </span>
+                <p className="mt-5 text-sm font-bold text-slate-500">
+                  SPONSOR LOGO
+                </p>
+              </div>
+            )
+          )}
         </div>
 
-        <div className="p-7">
-          <p className="text-xs font-bold uppercase tracking-widest text-slate-500">
-            2026 SEASON
+        <a
+          href="mailto:fizifc.adelaide@gmail.com?subject=FIZI%20FC%20Sponsorship%20Enquiry"
+          className="group relative mt-12 block overflow-hidden rounded-xl bg-yellow-400 p-9 text-black transition hover:bg-yellow-300 sm:p-14"
+        >
+          <p className="text-xs font-black tracking-[0.3em] text-black/60">
+            PARTNER WITH FIZI FC
           </p>
-          <h3 className="mt-3 text-2xl font-black text-white">
-            RESERVES ARE LEAGUE CHAMPIONS.
+
+          <h3 className="mt-4 text-4xl font-black sm:text-5xl">
+            GROW WITH OUR CLUB.
           </h3>
-          <p className="mt-4 leading-7 text-slate-400">
-            A season to remember. Congratulations to our Reserves
-            on winning the 2026 league title. A fantastic achievement
-            for the players, coaching staff and everyone involved.
-          </p>
-        </div>
-      </article>
 
-      {/* NEWS CARD 2 */}
-      <article className="overflow-hidden rounded-xl border border-white/10 bg-[#07111f] transition duration-300 hover:-translate-y-1 hover:border-yellow-400/50">
-        <div className="relative aspect-[16/9] overflow-hidden">
-          <img
-           src="/fizi-seniors-promotion.jpg"
-            alt="FIZI FC players"
-            className="h-full w-full object-cover"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#07111f]/70 to-transparent" />
-          <span className="absolute bottom-4 left-5 rounded bg-yellow-400 px-3 py-1 text-xs font-black uppercase tracking-wider text-black">
-            Club Milestone
+          <p className="mt-5 max-w-2xl text-sm leading-7 text-black/70">
+            Support local football, connect with our community and become
+            part of the FIZI FC journey.
+          </p>
+
+          <span className="mt-8 inline-flex rounded-md bg-[#07111f] px-7 py-4 text-xs font-black text-white transition group-hover:bg-black">
+            BECOME A SPONSOR →
           </span>
-        </div>
+        </a>
+      </section>
 
-        <div className="p-7">
-          <p className="text-xs font-bold uppercase tracking-widest text-slate-500">
-            2026 SEASON
-          </p>
-          <h3 className="mt-3 text-2xl font-black text-white">
-            FIZI FC PROMOTED TO DIVISION TWO.
-          </h3>
-          <p className="mt-4 leading-7 text-slate-400">
-            Another important milestone in our club's journey.
-            Following a victory in the promotion playoff final,
-            FIZI FC secured promotion to Division Two.
-          </p>
-        </div>
-      </article>
-
-    </div>
-
-    <div className="mt-12 border-t border-white/10 pt-8 text-center">
-      <p className="text-sm text-slate-400">
-        United by passion. Driven by ambition.
-      </p>
-    </div>
-  </div>
-</section>
-
-
-      
-<section id="sponsors" className="border-y border-white/10 bg-[#07111f]">
-  <div className="mx-auto max-w-7xl px-6 py-20">
-
-    <p className="text-sm font-black tracking-[0.3em] text-yellow-400">
-      OUR PARTNERS
-    </p>
-
-    <h2 className="mt-4 text-4xl font-black md:text-5xl">
-      POWERED BY OUR COMMUNITY.
-    </h2>
-
-    <p className="mt-6 max-w-2xl leading-7 text-slate-400">
-      We are proud to work alongside businesses and community
-      partners who support our players, our club and our journey.
-    </p>
-
-    {/* MAIN SPONSOR */}
-    <div className="mt-14 rounded-xl border border-yellow-400/40 bg-[#0b192a] p-8 text-center md:p-12">
-      <p className="text-xs font-black tracking-[0.3em] text-yellow-400">
-        PRINCIPAL PARTNER
-      </p>
-
-      <div className="mx-auto mt-6 flex min-h-32 max-w-md items-center justify-center rounded-lg border border-dashed border-white/20 bg-[#07111f] p-6">
-        <p className="text-sm font-bold tracking-widest text-slate-500">
-          MAIN SPONSOR LOGO
-        </p>
-      </div>
-
-      <p className="mt-5 text-sm text-slate-400">
-        Your business could be featured here.
-      </p>
-    </div>
-
-    {/* OTHER PARTNERS */}
-    <div className="mt-12">
-      <h3 className="text-xl font-black text-white">
-        OUR CLUB PARTNERS
-      </h3>
-
-      <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-
-        <div className="flex min-h-36 items-center justify-center rounded-xl border border-white/10 bg-[#0b192a] p-6">
-          <div className="text-center">
-            <p className="font-black text-slate-400">
-              CLUB PARTNER
-            </p>
-            <p className="mt-2 text-xs text-slate-600">
-              Sponsor logo
-            </p>
-          </div>
-        </div>
-
-        <div className="flex min-h-36 items-center justify-center rounded-xl border border-white/10 bg-[#0b192a] p-6">
-          <div className="text-center">
-            <p className="font-black text-slate-400">
-              CLUB PARTNER
-            </p>
-            <p className="mt-2 text-xs text-slate-600">
-              Sponsor logo
-            </p>
-          </div>
-        </div>
-
-        <div className="flex min-h-36 items-center justify-center rounded-xl border border-white/10 bg-[#0b192a] p-6">
-          <div className="text-center">
-            <p className="font-black text-slate-400">
-              COMMUNITY PARTNER
-            </p>
-            <p className="mt-2 text-xs text-slate-600">
-              Partner logo
-            </p>
-          </div>
-        </div>
-
-      </div>
-    </div>
-
-    {/* SPONSORSHIP INVITATION */}
-    <div className="mt-16 rounded-xl bg-yellow-400 px-8 py-12 text-center md:px-16">
-      <p className="text-sm font-black tracking-[0.3em] text-black/70">
-        PARTNER WITH FIZI FC
-      </p>
-
-      <h3 className="mt-4 text-3xl font-black text-black md:text-4xl">
-        GROW WITH OUR CLUB.
-      </h3>
-
-      <p className="mx-auto mt-5 max-w-2xl leading-7 text-black/80">
-        Support local football, connect with our community and
-        become part of the FIZI FC journey.
-      </p>
-
-      <p className="mt-8 text-sm font-black uppercase tracking-widest text-black">
-        Sponsorship opportunities available
-      </p>
-    </div>
-
-  </div>
-</section>
-
-      <footer id="members" className="border-t border-white/10 bg-[#040b13]">
-        <div className="mx-auto flex max-w-7xl flex-col justify-between gap-6 px-6 py-12 md:flex-row md:items-center">
+      {/* FOOTER */}
+      <footer className="border-t border-white/10 bg-[#040b13]">
+        <div className="mx-auto grid max-w-7xl gap-10 px-6 py-14 sm:grid-cols-2 lg:grid-cols-4">
           <div>
-            <h2 className="text-3xl font-black">
-              FIZI<span className="text-yellow-400"> FC.</span>
-            </h2>
-            <p className="mt-2 text-sm text-slate-500">
-              United by passion. Driven by ambition.
+            <div className="flex items-center gap-3">
+              <img
+                src="/fizi-logo.png"
+                alt="FIZI FC"
+                className="h-12 w-12 object-contain"
+              />
+
+              <h2 className="text-2xl font-black">
+                FIZI <span className="text-yellow-400">FC.</span>
+              </h2>
+            </div>
+
+            <p className="mt-5 text-sm leading-7 text-slate-500">
+              United by passion. Driven by ambition. One club, one community,
+              one family.
             </p>
           </div>
-          <div className="text-sm text-slate-500">
-            © 2026 FIZI FC. All rights reserved.
+
+          <div>
+            <h3 className="text-xs font-black tracking-widest text-yellow-400">
+              EXPLORE
+            </h3>
+
+            <div className="mt-5 flex flex-col gap-3 text-sm text-slate-400">
+              <a href="#about" className="hover:text-yellow-400">
+                About FIZI FC
+              </a>
+              <a href="#teams" className="hover:text-yellow-400">
+                Our Teams
+              </a>
+              <a href="#fixtures" className="hover:text-yellow-400">
+                Fixtures & Results
+              </a>
+              <a href="#news" className="hover:text-yellow-400">
+                Latest News
+              </a>
+            </div>
+          </div>
+
+          <div>
+            <h3 className="text-xs font-black tracking-widest text-yellow-400">
+              MEMBERS
+            </h3>
+
+            <div className="mt-5 flex flex-col gap-3 text-sm text-slate-400">
+              <a href="/members/login" className="hover:text-yellow-400">
+                Members Login
+              </a>
+              <a href="/register" className="hover:text-yellow-400">
+                Register with FIZI FC
+              </a>
+              <a
+                href="/members/dashboard/documents/library"
+                className="hover:text-yellow-400"
+              >
+                Document Library
+              </a>
+            </div>
+          </div>
+
+          <div>
+            <h3 className="text-xs font-black tracking-widest text-yellow-400">
+              CONTACT
+            </h3>
+
+            <p className="mt-5 text-sm leading-7 text-slate-400">
+              Adelaide, South Australia
+            </p>
+
+            <a
+              href="mailto:fizifc.adelaide@gmail.com"
+              className="mt-3 block text-sm text-slate-400 transition hover:text-yellow-400"
+            >
+              fizifc.adelaide@gmail.com
+            </a>
+          </div>
+        </div>
+
+        <div className="border-t border-white/10">
+          <div className="mx-auto flex max-w-7xl flex-col justify-between gap-4 px-6 py-6 text-xs text-slate-600 sm:flex-row">
+            <p>© 2026 FIZI FC. All rights reserved.</p>
+            <p>ONE CLUB. ONE FAMILY.</p>
           </div>
         </div>
       </footer>
     </main>
   );
 }
+

@@ -6,6 +6,7 @@ export async function GET(request: NextRequest) {
   const { searchParams, origin } = new URL(request.url);
 
   const code = searchParams.get("code");
+
   const tokenHash = searchParams.get("token_hash");
   const type = searchParams.get("type");
   const requestedNext = searchParams.get("next");
@@ -45,8 +46,6 @@ export async function GET(request: NextRequest) {
 
       error = result.error;
     }
-  } else {
-    error = new Error("Missing verification details.");
   }
 
   if (error) {
