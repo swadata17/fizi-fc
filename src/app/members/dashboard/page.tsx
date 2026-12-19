@@ -57,7 +57,8 @@ export default async function MembersDashboard() {
     },
     {
       title: "Media Centre",
-      description: "Create articles, publish match reports and manage Instagram updates.",
+      description:
+        "Create articles, publish match reports and manage Instagram updates.",
       icon: "05",
       href: "/members/dashboard/media",
       available: true,
@@ -74,6 +75,14 @@ export default async function MembersDashboard() {
       description: "Manage your member account.",
       icon: "07",
       href: "/members/dashboard/settings",
+      available: true,
+    },
+    {
+      title: "Player Registrations",
+      description:
+        "Review new player applications, approve registrations and manage pending applicants.",
+      icon: "08",
+      href: "/members/dashboard/registrations",
       available: true,
     },
   ];
