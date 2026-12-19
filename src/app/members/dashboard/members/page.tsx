@@ -134,8 +134,11 @@ export default async function MemberManagementPage() {
         </div>
 
         {/* INTERACTIVE MEMBER DIRECTORY */}
-        <MemberDirectory members={allMembers} />
-      </section>
-    </main>
-  );
+<MemberDirectory
+  members={allMembers}
+  currentUserId={user.id}
+/>
+</section>
+</main>
+);
 }

@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useState } from "react";
@@ -8,55 +9,87 @@ export default function SetPasswordPage() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
-useEffect(() => {
-  async function checkSession() {
-    const supabase = createClient();
+  const [checkingSession, setCheckingSession] = useState(true);
+  const [authenticated, setAuthenticated] = useState(false);
 
-    const hash = window.location.hash.substring(1);
-    const params = new URLSearchParams(hash);
+  useEffect(() => {
+    async function checkSession() {
+      const supabase = createClient();
 
-    const accessToken = params.get("access_token");
-    const refreshToken = params.get("refresh_token");
-    const tokenType = params.get("type");
+      try {
+        const hash = window.location.hash.substring(1);
+        const params = new URLSearchParams(hash);
 
-    if (accessToken && refreshToken) {
-      if (tokenType !== "recovery") {
-        setMessage("This link is not a valid password recovery link.");
-        return;
+        const accessToken = params.get("access_token");
+        const refreshToken = params.get("refresh_token");
+        const tokenType = params.get("type");
+        const urlError = params.get("error_description");
+
+        if (urlError) {
+          setMessage(decodeURIComponent(urlError.replace(/\+/g, " ")));
+          setCheckingSession(false);
+          return;
+        }
+
+        if (accessToken && refreshToken) {
+          if (
+            tokenType !== "recovery" &&
+            tokenType !== "invite" &&
+            tokenType !== "signup"
+          ) {
+            setMessage("This is not a valid account setup link.");
+            setCheckingSession(false);
+            return;
+          }
+
+          const { error } = await supabase.auth.setSession({
+            access_token: accessToken,
+            refresh_token: refreshToken,
+          });
+
+          if (error) {
+            setMessage("Authentication failed: " + error.message);
+            setCheckingSession(false);
+            return;
+          }
+
+          window.history.replaceState(
+            null,
+            "",
+            window.location.pathname
+          );
+        }
+
+        const { data, error } = await supabase.auth.getUser();
+
+        if (error || !data.user) {
+          setMessage(
+            "Your invitation link is invalid or has expired. Please contact FIZI FC."
+          );
+          setCheckingSession(false);
+          return;
+        }
+
+        setAuthenticated(true);
+        setMessage("Account verified: " + data.user.email);
+      } catch {
+        setMessage("Unable to verify your account. Please try again.");
+      } finally {
+        setCheckingSession(false);
       }
-
-      const { error } = await supabase.auth.setSession({
-        access_token: accessToken,
-        refresh_token: refreshToken,
-      });
-
-      if (error) {
-        setMessage("Authentication failed: " + error.message);
-        return;
-      }
-
-      window.history.replaceState(
-        null,
-        "",
-        window.location.pathname
-      );
     }
 
-    const { data, error } = await supabase.auth.getUser();
+    checkSession();
+  }, []);
 
-    if (error || !data.user) {
-      setMessage("No valid member session found. Please use a valid account link.");
-      return;
-    }
-
-    setMessage("Authenticated account: " + data.user.email);
-  }
-
-  checkSession();
-}, []);
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setMessage("");
+
+    if (!authenticated) {
+      setMessage("Please use a valid invitation link first.");
+      return;
+    }
 
     if (password.length < 8) {
       setMessage("Password must be at least 8 characters.");
@@ -109,48 +142,62 @@ useEffect(() => {
         </div>
 
         <div className="rounded-xl border border-white/10 bg-[#0b192a] p-8">
-          <form onSubmit={handleSubmit} className="space-y-6">
-            <div>
-              <label className="mb-2 block text-sm font-bold text-white">
-                New Password
-              </label>
-              <input
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="At least 8 characters"
-                required
-                minLength={8}
-                className="w-full rounded-md border border-white/10 bg-[#07111f] px-4 py-3 text-white outline-none focus:border-yellow-400"
-              />
-            </div>
+          {checkingSession ? (
+            <p className="text-center text-slate-300">
+              Verifying your invitation...
+            </p>
+          ) : (
+            <form onSubmit={handleSubmit} className="space-y-6">
+              <div>
+                <label className="mb-2 block text-sm font-bold text-white">
+                  New Password
+                </label>
+                <input
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="At least 8 characters"
+                  required
+                  minLength={8}
+                  disabled={!authenticated || loading}
+                  className="w-full rounded-md border border-white/10 bg-[#07111f] px-4 py-3 text-white outline-none focus:border-yellow-400"
+                />
+              </div>
 
-            <div>
-              <label className="mb-2 block text-sm font-bold text-white">
-                Confirm Password
-              </label>
-              <input
-                type="password"
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-                placeholder="Enter your password again"
-                required
-                className="w-full rounded-md border border-white/10 bg-[#07111f] px-4 py-3 text-white outline-none focus:border-yellow-400"
-              />
-            </div>
+              <div>
+                <label className="mb-2 block text-sm font-bold text-white">
+                  Confirm Password
+                </label>
+                <input
+                  type="password"
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  placeholder="Enter your password again"
+                  required
+                  disabled={!authenticated || loading}
+                  className="w-full rounded-md border border-white/10 bg-[#07111f] px-4 py-3 text-white outline-none focus:border-yellow-400"
+                />
+              </div>
 
-            {message && (
-              <p className="text-sm text-red-400">{message}</p>
-            )}
+              {message && (
+                <p
+                  className={`text-sm ${
+                    authenticated ? "text-green-400" : "text-red-400"
+                  }`}
+                >
+                  {message}
+                </p>
+              )}
 
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full rounded-md bg-yellow-400 px-5 py-4 text-sm font-black text-black transition hover:bg-yellow-300 disabled:opacity-50"
-            >
-              {loading ? "SAVING..." : "CREATE PASSWORD"}
-            </button>
-          </form>
+              <button
+                type="submit"
+                disabled={loading || !authenticated}
+                className="w-full rounded-md bg-yellow-400 px-5 py-4 text-sm font-black text-black transition hover:bg-yellow-300 disabled:opacity-50"
+              >
+                {loading ? "SAVING..." : "CREATE PASSWORD"}
+              </button>
+            </form>
+          )}
         </div>
 
         <p className="mt-6 text-center text-xs text-slate-500">

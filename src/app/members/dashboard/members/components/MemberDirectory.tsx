@@ -2,6 +2,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 
 type Member = {
@@ -16,13 +17,19 @@ type Member = {
 
 export default function MemberDirectory({
   members,
+  currentUserId,
 }: {
   members: Member[];
+  currentUserId: string;
 }) {
+  const router = useRouter();
+
   const [search, setSearch] = useState("");
   const [roleFilter, setRoleFilter] = useState("all");
   const [teamFilter, setTeamFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState("all");
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [message, setMessage] = useState("");
 
   const filteredMembers = useMemo(() => {
     return members.filter((member) => {
@@ -52,6 +59,43 @@ export default function MemberDirectory({
     setStatusFilter("all");
   }
 
+  async function deleteMember(member: Member) {
+    const name = member.full_name || member.email;
+
+    const confirmed = window.confirm(
+      `PERMANENTLY DELETE ${name}?\n\nThis will remove their Supabase login account and member profile. This action cannot be undone.`
+    );
+
+    if (!confirmed) return;
+
+    setDeletingId(member.id);
+    setMessage("");
+
+    try {
+      const response = await fetch("/api/admin/delete-member", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ memberId: member.id }),
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        setMessage(result.error || "Unable to delete member.");
+        return;
+      }
+
+      setMessage(result.message || "Member deleted successfully.");
+      router.refresh();
+    } catch {
+      setMessage("A network error occurred. Please try again.");
+    } finally {
+      setDeletingId(null);
+    }
+  }
+
   return (
     <div className="mt-10 overflow-hidden rounded-xl border border-white/10 bg-[#0b192a]">
       <div className="border-b border-white/10 p-6">
@@ -60,6 +104,10 @@ export default function MemberDirectory({
         <p className="mt-2 text-sm text-slate-400">
           Search and filter registered FIZI FC accounts.
         </p>
+
+        {message && (
+          <p className="mt-4 text-sm text-yellow-400">{message}</p>
+        )}
 
         <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <input
@@ -111,9 +159,7 @@ export default function MemberDirectory({
               {filteredMembers.length}
             </span>{" "}
             of{" "}
-            <span className="font-bold text-white">
-              {members.length}
-            </span>{" "}
+            <span className="font-bold text-white">{members.length}</span>{" "}
             members
           </p>
 
@@ -135,6 +181,7 @@ export default function MemberDirectory({
               <th className="px-6 py-4">ROLE</th>
               <th className="px-6 py-4">TEAM</th>
               <th className="px-6 py-4">STATUS</th>
+              <th className="px-6 py-4">ACTION</th>
             </tr>
           </thead>
 
@@ -154,9 +201,7 @@ export default function MemberDirectory({
                   </p>
                 </td>
 
-                <td className="px-6 py-5 capitalize">
-                  {member.role}
-                </td>
+                <td className="px-6 py-5 capitalize">{member.role}</td>
 
                 <td className="px-6 py-5 capitalize">
                   {member.team || "Unassigned"}
@@ -173,13 +218,30 @@ export default function MemberDirectory({
                     {member.is_active ? "ACTIVE" : "INACTIVE"}
                   </span>
                 </td>
+
+                <td className="px-6 py-5">
+                  {member.id === currentUserId ? (
+                    <span className="text-xs text-slate-500">
+                      YOUR ACCOUNT
+                    </span>
+                  ) : (
+                    <button
+                      type="button"
+                      disabled={deletingId !== null}
+                      onClick={() => deleteMember(member)}
+                      className="rounded-md border border-red-500/30 px-3 py-2 text-xs font-bold text-red-400 hover:bg-red-500/10 disabled:opacity-50"
+                    >
+                      {deletingId === member.id ? "DELETING..." : "DELETE"}
+                    </button>
+                  )}
+                </td>
               </tr>
             ))}
 
             {filteredMembers.length === 0 && (
               <tr>
                 <td
-                  colSpan={4}
+                  colSpan={5}
                   className="px-6 py-12 text-center text-slate-400"
                 >
                   No members match your search or filters.

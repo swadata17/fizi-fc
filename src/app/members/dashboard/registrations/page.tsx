@@ -1,6 +1,7 @@
 
 import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
+import RegistrationDirectory from "./RegistrationDirectory";
 
 export default async function RegistrationsPage() {
   const supabase = await createClient();
@@ -13,7 +14,6 @@ export default async function RegistrationsPage() {
     redirect("/members/login");
   }
 
-  // Verify administrator access
   const { data: profile } = await supabase
     .from("profiles")
     .select("role, is_active")
@@ -28,20 +28,24 @@ export default async function RegistrationsPage() {
     redirect("/members/dashboard");
   }
 
-  // Retrieve player applications
   const { data: applications, error } = await supabase
     .from("player_applications")
     .select("*")
     .order("created_at", { ascending: false });
 
-  const pending =
-    applications?.filter((app) => app.status === "pending") || [];
+  const allApplications = applications || [];
 
-  const approved =
-    applications?.filter((app) => app.status === "approved") || [];
+  const pending = allApplications.filter(
+    (app) => app.status === "pending"
+  );
 
-  const rejected =
-    applications?.filter((app) => app.status === "rejected") || [];
+  const approved = allApplications.filter(
+    (app) => app.status === "approved"
+  );
+
+  const rejected = allApplications.filter(
+    (app) => app.status === "rejected"
+  );
 
   return (
     <main className="min-h-screen bg-[#07111f] px-6 py-12 text-white">
@@ -97,78 +101,14 @@ export default async function RegistrationsPage() {
         </div>
 
         <section className="mt-10 rounded-xl border border-white/10 bg-[#0b192a] p-6">
-          <h2 className="text-xl font-black">
-            ALL APPLICATIONS
-          </h2>
+          <h2 className="text-xl font-black">ALL APPLICATIONS</h2>
 
           {error ? (
             <p className="mt-6 text-red-400">
               Unable to retrieve applications: {error.message}
             </p>
-          ) : applications?.length ? (
-            <div className="mt-6 overflow-x-auto">
-              <table className="w-full min-w-[750px] text-left text-sm">
-                <thead className="border-b border-white/10 text-xs text-slate-400">
-                  <tr>
-                    <th className="px-4 py-4">PLAYER NAME</th>
-                    <th className="px-4 py-4">EMAIL</th>
-                    <th className="px-4 py-4">PHONE</th>
-                    <th className="px-4 py-4">SUBMITTED</th>
-                    <th className="px-4 py-4">STATUS</th>
-                  </tr>
-                </thead>
-
-                <tbody>
-                  {applications.map((app) => (
-                    <tr
-                      key={app.id}
-                      className="border-b border-white/5 hover:bg-white/5"
-                    >
-<td className="px-4 py-5 font-bold">
-  <a
-    href={`/members/dashboard/registrations/${app.id}`}
-    className="text-yellow-400 hover:text-yellow-300 hover:underline"
-  >
-    {app.full_name}
-  </a>
-</td>
-
-                      <td className="px-4 py-5 text-slate-300">
-                        {app.email}
-                      </td>
-
-                      <td className="px-4 py-5 text-slate-300">
-                        {app.phone || "Not provided"}
-                      </td>
-
-                      <td className="px-4 py-5 text-slate-300">
-                        {new Date(app.created_at).toLocaleDateString("en-AU")}
-                      </td>
-
-                      <td className="px-4 py-5">
-                        <span
-                          className={`rounded-full px-3 py-1 text-xs font-bold ${
-                            app.status === "pending"
-                              ? "bg-yellow-400/10 text-yellow-400"
-                              : app.status === "approved"
-                              ? "bg-green-400/10 text-green-400"
-                              : "bg-red-400/10 text-red-400"
-                          }`}
-                        >
-                          {app.status.toUpperCase()}
-                        </span>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
           ) : (
-            <div className="py-12 text-center">
-              <p className="text-slate-400">
-                No player registrations have been received yet.
-              </p>
-            </div>
+            <RegistrationDirectory applications={allApplications} />
           )}
         </section>
 
