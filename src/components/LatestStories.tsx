@@ -80,19 +80,19 @@ export default async function LatestStories() {
   return (
     <section
       id="latest-stories"
-      className="bg-[#07111f] px-5 py-20 text-white sm:px-8 md:py-24"
+      className="bg-[#07111f] px-5 py-12 text-white sm:px-8 sm:py-20 md:py-24"
     >
       <div className="mx-auto max-w-7xl">
 
         {/* SECTION HEADER */}
 
-        <div className="mb-10 flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
+        <div className="mb-8 flex flex-col justify-between gap-5 sm:mb-10 sm:flex-row sm:items-end">
           <div>
             <p className="text-xs font-black uppercase tracking-[0.3em] text-yellow-400">
               THE LATEST FROM FIZI
             </p>
 
-            <h2 className="mt-3 text-4xl font-black uppercase tracking-tight sm:text-5xl">
+            <h2 className="mt-3 text-3xl font-black uppercase tracking-tight sm:text-5xl">
               LATEST STORIES.
             </h2>
 
@@ -111,7 +111,7 @@ export default async function LatestStories() {
         {/* EMPTY STATE */}
 
         {!featuredStory ? (
-          <div className="rounded-2xl border border-white/10 bg-[#0b192a] px-6 py-20 text-center">
+          <div className="rounded-2xl border border-white/10 bg-[#0b192a] px-6 py-12 text-center sm:py-20">
             <p className="text-xs font-black tracking-[0.3em] text-yellow-400">
               FIZI FC NEWSROOM
             </p>
@@ -133,7 +133,7 @@ export default async function LatestStories() {
               href={`/stories/${featuredStory.slug}`}
               className="group grid overflow-hidden rounded-2xl border border-white/10 bg-[#0b192a] transition duration-300 hover:border-yellow-400/50 lg:grid-cols-2"
             >
-              <div className="relative aspect-[16/10] min-h-[260px] overflow-hidden bg-[#07111f] lg:aspect-auto lg:min-h-[430px]">
+              <div className="relative aspect-[16/9] overflow-hidden bg-[#07111f] sm:aspect-[16/10] lg:aspect-auto lg:min-h-[430px]">
                 {featuredStory.cover_image_url ? (
                   <Image
                     src={featuredStory.cover_image_url}
@@ -150,39 +150,39 @@ export default async function LatestStories() {
 
                 <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
 
-                <span className="absolute left-5 top-5 rounded bg-yellow-400 px-4 py-2 text-[10px] font-black uppercase tracking-widest text-black">
+                <span className="absolute left-4 top-4 rounded bg-yellow-400 px-3 py-2 text-[10px] font-black uppercase tracking-widest text-black sm:left-5 sm:top-5 sm:px-4">
                   FEATURED STORY
                 </span>
 
-                <div className="absolute bottom-5 left-5 flex items-center gap-2">
+                <div className="absolute bottom-4 left-4 flex items-center gap-2 sm:bottom-5 sm:left-5">
                   <span className="rounded bg-black/70 px-3 py-2 text-xs font-bold text-white backdrop-blur-sm">
                     {featuredStory.category}
                   </span>
                 </div>
               </div>
 
-              <div className="flex flex-col justify-center p-7 sm:p-10 lg:p-12">
+              <div className="flex flex-col justify-center p-6 sm:p-10 lg:p-12">
                 <p className="text-xs font-black uppercase tracking-[0.25em] text-yellow-400">
                   THE BIG STORY
                 </p>
 
-                <h3 className="mt-5 text-3xl font-black uppercase leading-tight transition group-hover:text-yellow-400 sm:text-4xl lg:text-5xl">
+                <h3 className="mt-4 text-2xl font-black uppercase leading-tight transition group-hover:text-yellow-400 sm:mt-5 sm:text-4xl lg:text-5xl">
                   {featuredStory.title}
                 </h3>
 
-                <p className="mt-6 text-sm leading-8 text-slate-400 sm:text-base">
+                <p className="mt-4 text-sm leading-7 text-slate-400 sm:mt-6 sm:text-base sm:leading-8">
                   {featuredStory.excerpt}
                 </p>
 
-                <p className="mt-6 text-xs font-bold text-slate-500">
+                <p className="mt-4 text-xs font-bold text-slate-500 sm:mt-6">
                   FIZI FC
                   {featuredStory.published_at && (
                     <> · {formatDate(featuredStory.published_at)}</>
                   )}
                 </p>
 
-                <div className="mt-9 flex items-center gap-4">
-                  <span className="inline-flex rounded-md bg-yellow-400 px-6 py-4 text-xs font-black uppercase tracking-wider text-black transition group-hover:bg-yellow-300">
+                <div className="mt-6 flex items-center gap-3 sm:mt-9 sm:gap-4">
+                  <span className="inline-flex rounded-md bg-yellow-400 px-5 py-4 text-xs font-black uppercase tracking-wider text-black transition group-hover:bg-yellow-300 sm:px-6">
                     READ FULL STORY
                   </span>
 
@@ -196,7 +196,7 @@ export default async function LatestStories() {
             {/* MORE STORIES */}
 
             {remainingStories.length > 0 && (
-              <div className="mt-16">
+              <div className="mt-12 sm:mt-16">
                 <div className="mb-7 flex items-center justify-between">
                   <div>
                     <p className="text-xs font-black uppercase tracking-[0.25em] text-yellow-400">
@@ -239,7 +239,7 @@ export default async function LatestStories() {
                         </span>
                       </div>
 
-                      <div className="p-6">
+                      <div className="p-5 sm:p-6">
                         <p className="text-[10px] font-bold uppercase tracking-widest text-slate-500">
                           FIZI FC · {formatDate(story.published_at)}
                         </p>
@@ -266,7 +266,7 @@ export default async function LatestStories() {
 
         {/* NEWSROOM FOOTER */}
 
-        <div className="mt-14 flex flex-col items-start justify-between gap-5 border-t border-white/10 pt-8 sm:flex-row sm:items-center">
+        <div className="mt-10 flex flex-col items-start justify-between gap-5 border-t border-white/10 pt-8 sm:mt-14 sm:flex-row sm:items-center">
           <p className="text-xs font-bold uppercase tracking-widest text-slate-500">
             ONE CLUB. ONE FAMILY.
           </p>
